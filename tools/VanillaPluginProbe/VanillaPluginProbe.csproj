@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SourceRootDir>../../src</SourceRootDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SourceRootDir)/EnhancedResearch.Core/*.cs" />
+    <Compile Include="$(SourceRootDir)/Shared/DefinitionIds.cs" />
+    <Compile Include="$(SourceRootDir)/EnhancedResearch.Torch/CatalogBuilder.cs;
+                      $(SourceRootDir)/EnhancedResearch.Torch/ConstructionEffort.cs;
+                      $(SourceRootDir)/EnhancedResearch.Torch/EnhancedContent.cs;
+                      $(SourceRootDir)/EnhancedResearch.Torch/ServerSettings.cs;
+                      $(SourceRootDir)/EnhancedResearch.Torch/VanillaResearchDefaults.cs" />
+  </ItemGroup>
+</Project>

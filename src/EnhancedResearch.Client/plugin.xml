@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="GitHubPlugin">
+  <Id>ace2f0f4-9e68-4b78-9455-4f35d5ae883e</Id>
+  <FriendlyName>Space Engineers [Enhanced] - Research</FriendlyName>
+  <Author>Space Engineers Enhanced</Author>
+  <Tooltip>Timed research and block upgrade companion for Enhanced Research servers.</Tooltip>
+  <Description>Version 0.1.6. Replaces the G-menu Progression page on compatible Torch servers with per-player paid research, tier filters, and a real-time queue. Vanilla Blocks and categories remain available. In-place upgrades require server opt-in. Does not replace the menu on unrelated servers.</Description>
+  <Platforms>Windows</Platforms>
+</PluginData>

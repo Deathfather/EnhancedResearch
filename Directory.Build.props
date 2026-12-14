@@ -1,0 +1,19 @@
+<Project>
+  <Import Project="Local.Build.props" Condition="Exists('Local.Build.props')" />
+  <PropertyGroup>
+    <Version>0.1.13</Version>
+    <Company>Space Engineers Enhanced</Company>
+    <Copyright>Copyright (c) 2026 Space Engineers Enhanced contributors</Copyright>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GameBin Condition="'$(GameBin)' == '' and '$(TorchRoot)' != ''">$(TorchRoot)\DedicatedServer64</GameBin>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Do not record local symbol locations in distributed assemblies. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+</Project>

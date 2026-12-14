@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <LangVersion>7.3</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WorkshopProbe" />
+    <Reference Include="$(GameBin)\Sandbox.Common.dll;$(GameBin)\Sandbox.Game.dll;$(GameBin)\Sandbox.Graphics.dll;$(GameBin)\SpaceEngineers.Game.dll;$(GameBin)\VRage.dll;$(GameBin)\VRage.Game.dll;$(GameBin)\VRage.Library.dll;$(GameBin)\VRage.Math.dll;$(GameBin)\VRage.Network.dll;$(GameBin)\VRage.Input.dll;$(GameBin)\VRage.Render.dll;$(GameBin)\ProtoBuf.Net.Core.dll;$(GameBin)\ProtoBuf.Net.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

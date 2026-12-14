@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants>$(DefineConstants);PROGRESSION_HOSTED_SHIP_TOOLS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../EnhancedWeldersGrinders/*.cs" Link="ShipTools/%(Filename)%(Extension)" />
+    <Compile Include="../Shared/DefinitionIds.cs" Link="DefinitionIds.cs" />
+    <Compile Include="../Shared/ResearchAdminAccess.cs" Link="ResearchAdminAccess.cs" />
+    <ProjectReference Include="../EnhancedResearch.Core/EnhancedResearch.Core.csproj" />
+    <Reference Include="Torch"><HintPath>$(TorchRoot)\Torch.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Torch.Server"><HintPath>$(TorchRoot)\Torch.Server.exe</HintPath><Private>false</Private></Reference>
+    <Reference Include="Torch.API"><HintPath>$(TorchRoot)\Torch.API.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NLog"><HintPath>$(TorchRoot)\NLog.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(TorchRoot)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(GameBin)\SpaceEngineers.ObjectBuilders.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameBin)\Sandbox.Common.dll;$(GameBin)\Sandbox.Game.dll;$(GameBin)\Sandbox.Graphics.dll;$(GameBin)\SpaceEngineers.Game.dll;$(GameBin)\VRage.dll;$(GameBin)\VRage.Game.dll;$(GameBin)\VRage.Library.dll;$(GameBin)\VRage.Math.dll;$(GameBin)\VRage.Network.dll"><Private>false</Private></Reference>
+    <None Include="manifest.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
