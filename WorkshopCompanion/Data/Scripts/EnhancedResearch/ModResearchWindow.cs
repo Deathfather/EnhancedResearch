@@ -14,7 +14,7 @@ using VRageMath;
 namespace EnhancedResearch.Workshop
 {
     // Warfare 3's supported screen host owns focus, input and rendering order. Research
-    // data/actions stay in the same client used by the old HUD and native companion.
+    // the HUD and the research window share one client.
     internal sealed class ModResearchWindow : MyModScreen, IResearchWindow
     {
         private readonly WorkshopResearchClient client;

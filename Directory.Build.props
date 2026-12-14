@@ -1,7 +1,7 @@
 <Project>
   <Import Project="Local.Build.props" Condition="Exists('Local.Build.props')" />
   <PropertyGroup>
-    <Version>0.1.13</Version>
+    <Version>0.1.14</Version>
     <Company>Space Engineers Enhanced</Company>
     <Copyright>Copyright (c) 2026 Space Engineers Enhanced contributors</Copyright>
     <Deterministic>true</Deterministic>

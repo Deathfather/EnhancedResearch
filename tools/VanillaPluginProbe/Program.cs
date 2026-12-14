@@ -13,11 +13,19 @@ CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 if (args.Length != 2) throw new ArgumentException("Expected SpaceEngineers Content and Workshop 244850 roots.");
 MyFileSystem.ContentPath = args[0];
 var data = Path.Combine(args[0], "Data");
+var regular = Path.Combine(args[1], "3855812688", "Data");
 var alpha = Path.Combine(args[1], "3820743815", "Data");
 var aqd = Path.Combine(args[1], "1939935505", "Data");
 var scripts = Directory.GetFiles(alpha, "*.cs", SearchOption.AllDirectories);
-Check(scripts.Length == 10 && File.ReadAllText(scripts.Single(p => Path.GetFileName(p) == "Contracts.cs"))
-    .Contains("Channel = 48761;") && !File.Exists(Path.Combine(alpha, "..", "StandaloneAssets.xml")), "Expected original client-only Alpha");
+Check(scripts.Length == 14 && new[] {"TerminalSelection.cs", "ToolProtocol.cs", "ToolSession.cs", "ToolTerminal.cs"}
+    .All(name => scripts.Count(p => Path.GetFileName(p) == name) == 1) && File.ReadAllText(scripts.Single(p => Path.GetFileName(p) == "Contracts.cs"))
+    .Contains("Channel = 48761;") && !File.Exists(Path.Combine(alpha, "..", "StandaloneAssets.xml")), "Expected combined client-only Alpha");
+var regularScripts = Directory.GetFiles(regular, "*.cs", SearchOption.AllDirectories);
+Check(regularScripts.Length == scripts.Length && scripts.All(p =>
+    File.ReadAllBytes(p).SequenceEqual(File.ReadAllBytes(Path.Combine(regular, Path.GetRelativePath(alpha, p))))),
+    "Both Workshop builds must ship the same client scripts");
+var regularContent = Read(regular, true);
+Check(regularContent.Roots.Length == 0, "Regular interface should not change block or research definitions");
 var vanilla = VanillaResearchDefaults.Read(data);
 var stock = Read(data, false);
 var companion = Read(alpha, true);
@@ -25,6 +33,9 @@ var thirdParty = Read(aqd, true);
 Check(!companion.Roots.Elements("CubeBlocks").Any(), "Unexpected Alpha blocks");
 var cases = new List<object>();
 var vanillaOnly = Run("stock", false, false, false);
+var withRegular = Run("stock-regular", false, false, true);
+Check(withRegular.members == vanillaOnly.members, "Regular client changed the stock catalog");
+Run("stock-regular-aqd", false, true, true);
 var withUi = Run("stock-alpha", true, false, true);
 Check(withUi == Run("stock-alpha-repeat", true, false, true), "Catalog replay differed");
 Run("stock-alpha-aqd", true, true, true);
@@ -40,6 +51,7 @@ Console.WriteLine(JsonSerializer.Serialize(new {
     var manager = MyDefinitionManager.Static = new MyDefinitionManager();
     manager.Load(stock.Roots, 0);
     if (ui) manager.Load(companion.Roots, 3820743815);
+    else if (engineering) manager.Load(regularContent.Roots, 3855812688);
     if (optional) manager.Load(thirdParty.Roots, 1939935505);
     var settings = new ServerSettings();
     settings.Engineering.Enabled = engineering;

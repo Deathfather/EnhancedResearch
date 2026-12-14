@@ -46,7 +46,7 @@ namespace EnhancedResearch.Torch
             MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(CompanionProtocol.Channel, Receive);
             foreach (ulong id in multiplayer.Members.ToArray()) Joined(id, null);
             Log.Info("Research interface required ({0}): {1}s join grace, {2}s loading limit, {3}s heartbeat timeout. No player/admin exemptions.",
-                policy.AllowWorkshopUi ? "Workshop or native" : "native companion", policy.JoinGraceSeconds, policy.LoadingTimeoutSeconds, policy.HeartbeatTimeoutSeconds);
+                "Workshop", policy.JoinGraceSeconds, policy.LoadingTimeoutSeconds, policy.HeartbeatTimeoutSeconds);
         }
 
         private void Joined(ulong id, string name)
@@ -155,13 +155,11 @@ namespace EnhancedResearch.Torch
                 {
                     try
                     {
-                        ModCommunication.SendMessageTo(new DialogMessage("Enhanced Research interface required", "Setup before playing",
+                        ModCommunication.SendMessageTo(new DialogMessage("Enhanced Research interface required", "Workshop connection",
                             policy.Instructions(client.RemainingSeconds(now), client.Incompatible)), id);
                         long identity = MySession.Static.Players.TryGetIdentityId(id);
                         if (identity != 0) MyVisualScriptLogicProvider.SendChatMessage(
-                            (policy.AllowWorkshopUi ? "Research UI not responding. Reconnect after the server mods finish downloading. Optional Pulsar: " : "Research companion required. Pulsar: ") + policy.PulsarUrl +
-                            (string.IsNullOrEmpty(policy.PluginGuideUrl) ? " | Ask the server administrator for the private companion." :
-                                " | Plugin guide: " + policy.PluginGuideUrl), "Enhanced Research", identity, "Red");
+                            "Research is still waiting for the Workshop mod. Let Steam finish downloading, then reconnect.", "Enhanced Research", identity, "Red");
                         Log.Info("Sent companion installation instructions to Steam ID {0}.", id);
                     }
                     catch (Exception error) { Log.Warn(error, "Could not display companion instructions to {0}; disconnect enforcement remains active.", id); }

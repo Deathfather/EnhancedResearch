@@ -14,14 +14,13 @@ namespace EnhancedResearch.Torch
         private const ulong Research = 3855812688;
         private const ulong ResearchAlpha = 3820743815;
         private const ulong CoreAlpha = 3015870533;
-        private const ulong Tools = 3820977263;
+        private const ulong LegacyTools = 3820977263;
         private static readonly Logger Log = LogManager.GetCurrentClassLogger();
-        private static bool autoLoad, workshopResearch;
+        private static bool autoLoad;
 
         internal static void Configure(ServerSettings settings)
         {
             autoLoad = settings.AutoLoadWorkshopInterfaces;
-            workshopResearch = settings.Companion.AllowWorkshopUi;
         }
 
         internal static void Install(Harmony harmony)
@@ -37,32 +36,37 @@ namespace EnhancedResearch.Torch
         private static bool Prepare(List<ModItem> __0, ref MyWorkshop.ResultData __result)
         {
             if (!autoLoad || __0 == null || MySandboxGame.ConfigDedicated?.CrossPlatform == true) return true;
-            if (AddMissing(__0, workshopResearch)) return true;
+            if (AddMissing(__0)) return true;
             Log.Error("Research and Research (Alpha) share a network channel. Remove regular Research when using Research (Alpha) or Core Framework (Alpha).");
             __result = new MyWorkshop.ResultData { Result = MyGameServiceCallResult.Fail };
             return false;
         }
 
-        private static bool AddMissing(List<ModItem> mods, bool includeResearch)
+        private static bool AddMissing(List<ModItem> mods)
         {
-            bool coreAlpha = false, regular = false, alpha = false, tools = false;
+            bool coreAlpha = false, regular = false, alpha = false;
+            bool inheritedTools = false;
             foreach (var mod in mods)
             {
                 if (!string.IsNullOrEmpty(mod.PublishedServiceName) &&
                     !string.Equals(mod.PublishedServiceName, "Steam", StringComparison.OrdinalIgnoreCase)) continue;
                 switch (mod.PublishedFileId)
                 {
+                    case LegacyTools: inheritedTools |= mod.IsDependency; break;
                     case CoreAlpha: coreAlpha = true; break;
                     case Research: regular = true; break;
                     case ResearchAlpha: alpha = true; break;
-                    case Tools: tools = true; break;
                 }
             }
             // Core Alpha requires the Alpha UI. Adding regular Research as well would create
             // two handlers for the same channel when Steam expands the dependency graph.
             if (regular && (alpha || coreAlpha)) return false;
-            if (includeResearch && !regular && !alpha) Add(mods, coreAlpha ? ResearchAlpha : Research);
-            if (!tools) Add(mods, Tools);
+            // Only retire entries that were injected as dependencies, never a world's explicit mod.
+            if (inheritedTools)
+                mods.RemoveAll(mod => mod.PublishedFileId == LegacyTools && mod.IsDependency &&
+                    (string.IsNullOrEmpty(mod.PublishedServiceName) ||
+                     string.Equals(mod.PublishedServiceName, "Steam", StringComparison.OrdinalIgnoreCase)));
+            if (!regular && !alpha) Add(mods, coreAlpha ? ResearchAlpha : Research);
             return true;
         }
 

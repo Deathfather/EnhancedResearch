@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../WorkshopCompanion/Data/Scripts/EnhancedResearch/ShipTools/*.cs" />
+    <Compile Include="../../WorkshopCompanion/Data/Scripts/EnhancedResearch/Contracts.cs" />
+    <Compile Include="../../src/EnhancedWeldersGrinders/ToolProtocol.cs" />
+    <ProjectReference Include="../../src/EnhancedResearch.Core/EnhancedResearch.Core.csproj" Aliases="backend" />
+    <Reference Include="$(GameBin)\Sandbox.Common.dll;$(GameBin)\Sandbox.Game.dll;$(GameBin)\Sandbox.Graphics.dll;$(GameBin)\SpaceEngineers.Game.dll;$(GameBin)\VRage.dll;$(GameBin)\VRage.Game.dll;$(GameBin)\VRage.Library.dll;$(GameBin)\VRage.Math.dll;$(GameBin)\VRage.Network.dll;$(GameBin)\VRage.Render.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -14,7 +14,7 @@ namespace EnhancedResearch.Torch
         public bool AllowResearchBuyout { get; set; } = true;
         public ResearchPricing Pricing { get; set; } = new ResearchPricing();
         public EngineeringPolicy Engineering { get; set; } = new EngineeringPolicy();
-        public CompanionPolicy Companion { get; set; } = new CompanionPolicy { AllowWorkshopUi = true };
+        public CompanionPolicy Companion { get; set; } = new CompanionPolicy();
         public bool AutoLoadWorkshopInterfaces { get; set; } = true;
         public bool EnableEnhancedIntegration { get; set; } = true;
         public bool SharedResearchGroups { get; set; } = true;

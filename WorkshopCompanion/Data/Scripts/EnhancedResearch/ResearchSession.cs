@@ -22,8 +22,8 @@ namespace EnhancedResearch.Workshop
         private readonly WorkshopBlockMenu blockMenu = new WorkshopBlockMenu();
         private readonly WorkshopProgressionPreview progressionPreview = new WorkshopProgressionPreview();
         private IResearchWindow window;
-        private bool nativePresent, started, registered, changingLocalResearch, originalResearch, announced, unloading;
-        private DateTime startup, nextQuery;
+        private bool started, registered, changingLocalResearch, originalResearch, announced, unloading;
+        private DateTime startup;
         private bool openRequested;
         private string focusRequested;
 
@@ -32,29 +32,9 @@ namespace EnhancedResearch.Workshop
             if (MyAPIGateway.Utilities.IsDedicated) return;
             startup = DateTime.UtcNow;
             started = true;
-            MyAPIGateway.Utilities.RegisterMessageHandler(CompanionProtocol.LocalUiChannel, ReceiveLocal);
             MyAPIGateway.Utilities.MessageEnteredSender += Chat;
-            QueryNative();
-            if (!nativePresent) window = new ModResearchWindow(client);
+            window = new ModResearchWindow(client);
             MyLog.Default.WriteLine("[Enhanced Research UI] Native ModAPI window initialized; waiting for the server. No client plugin required.");
-        }
-
-        private void QueryNative()
-        {
-            MyAPIGateway.Utilities.SendModMessage(CompanionProtocol.LocalUiChannel, "query-native");
-            nextQuery = DateTime.UtcNow.AddSeconds(5);
-        }
-        private void ReceiveLocal(object message)
-        {
-            if (message as string != "native-present") return;
-            nativePresent = true;
-            window?.Suspend();
-            UnregisterNetwork();
-            blockMenu.Restore();
-            progressionPreview.Restore();
-            RestoreLocalResearch();
-            client.Stop();
-            MyLog.Default.WriteLine("[Enhanced Research UI] Native companion detected; Workshop UI is standing by.");
         }
 
         public override void UpdateBeforeSimulation()
@@ -62,8 +42,7 @@ namespace EnhancedResearch.Workshop
             if (!started || unloading || MyAPIGateway.Session == null || MyAPIGateway.Multiplayer == null) return;
             try
             {
-                if (!nativePresent && DateTime.UtcNow >= nextQuery) QueryNative();
-                if (nativePresent || window == null) return;
+                if (window == null) return;
                 if (!registered && DateTime.UtcNow - startup > TimeSpan.FromSeconds(3))
                 {
                     MyAPIGateway.Multiplayer.RegisterSecureMessageHandler(ResearchProtocol.Channel, Receive);
@@ -187,7 +166,7 @@ namespace EnhancedResearch.Workshop
         }
         private void Chat(ulong sender, string text, ref bool send)
         {
-            if (nativePresent || (text ?? "").Trim().ToLowerInvariant() != "/research") return;
+            if ((text ?? "").Trim().ToLowerInvariant() != "/research") return;
             send = false;
             if (window != null) openRequested = true;
             else MyAPIGateway.Utilities.ShowMessage("Research", "Research is still connecting. Let the server mods finish loading.");
@@ -216,13 +195,12 @@ namespace EnhancedResearch.Workshop
             UnregisterNetwork(); RestoreLocalResearch(); client.Stop();
             blockMenu.Restore();
             progressionPreview.Restore();
-            MyAPIGateway.Utilities.UnregisterMessageHandler(CompanionProtocol.LocalUiChannel, ReceiveLocal);
             MyAPIGateway.Utilities.MessageEnteredSender -= Chat;
             window = null;
         }
         public override void Draw()
         {
-            if (!started || unloading || nativePresent || MyAPIGateway.Session == null) return;
+            if (!started || unloading || MyAPIGateway.Session == null) return;
             var screen = window as ModResearchWindow;
             screen?.DrawHud();
         }

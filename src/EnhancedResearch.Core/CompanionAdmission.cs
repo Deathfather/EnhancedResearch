@@ -5,57 +5,38 @@ namespace EnhancedResearch.Core
     public sealed class CompanionPolicy
     {
         public bool Required { get; set; } = true;
-        public bool AllowWorkshopUi { get; set; } = false;
         public int JoinGraceSeconds { get; set; } = 120;
         public int LoadingTimeoutSeconds { get; set; } = 900;
         public int HeartbeatTimeoutSeconds { get; set; } = 90;
-        public string PulsarUrl { get; set; } = "https://github.com/SpaceGT/Pulsar";
-        public string PluginGuideUrl { get; set; } = "";
         public string SupportUrl { get; set; } = "";
-        public bool PubliclyListed { get; set; } = false;
 
         public void Validate()
         {
             if (JoinGraceSeconds < 30 || JoinGraceSeconds > 600 || LoadingTimeoutSeconds < JoinGraceSeconds ||
                 LoadingTimeoutSeconds > 3600 || HeartbeatTimeoutSeconds < 60 || HeartbeatTimeoutSeconds > 600)
                 throw new ArgumentException("Companion grace must be 30-600 seconds, loading timeout grace-3600, and heartbeat timeout 60-600.");
-            ValidateUrl(PulsarUrl, false);
-            ValidateUrl(PluginGuideUrl, true);
-            ValidateUrl(SupportUrl, true);
+            ValidateUrl(SupportUrl);
         }
 
-        private static void ValidateUrl(string value, bool optional)
+        private static void ValidateUrl(string value)
         {
-            if (optional && value == "") return;
+            if (value == "") return;
             Uri uri;
             if (string.IsNullOrWhiteSpace(value) || value.Length > 500 || value != value.Trim() ||
                 value.IndexOfAny(new[] { '\r', '\n', '\t', ' ' }) >= 0 ||
                 !Uri.TryCreate(value, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
                 string.IsNullOrEmpty(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo))
-                throw new ArgumentException("Installation and support links must be HTTPS web addresses (no credentials or spaces).");
+                throw new ArgumentException("Support links must be HTTPS web addresses (no credentials or spaces).");
         }
 
         public string Instructions(int remainingSeconds, bool incompatible)
         {
-            if (AllowWorkshopUi)
-                return "This server needs a working Research interface. The Workshop Research UI loads with the server's mods; Pulsar is optional.\n\n" +
-                    "Please reconnect and let Steam finish downloading the server mods. If the Research window does not appear, contact the server administrator." +
-                    "\n\nBuilding stays blocked until an interface responds. Your research is safe. Disconnect in about " + Math.Max(0, remainingSeconds) + " seconds." +
-                    (string.IsNullOrEmpty(SupportUrl) ? "" : "\n\nSupport: " + SupportUrl) +
-                    "\n\nOptional native G-menu interface: " + PulsarUrl +
-                    (string.IsNullOrEmpty(PluginGuideUrl) ? "" : "\nResearch plugin: " + PluginGuideUrl);
-            return (incompatible ? "Your Enhanced Research companion is outdated or incompatible." :
-                "This server requires the Enhanced Research client companion.") +
-                "\n\nBuilding is blocked until the companion connects. You will be disconnected in about " +
-                Math.Max(0, remainingSeconds) + " seconds. This is not a ban; your research is safe.\n\n" +
-                "1. Leave the server and close Space Engineers.\n2. Install Pulsar using its official instructions:\n" + PulsarUrl +
-                "\n\n3. " + (PubliclyListed ?
-                "Launch through Pulsar. Open Plugins, click + under Plugins, and search for Space Engineers [Enhanced] - Research. Add it, enable it and click Apply." :
-                "Get the Enhanced Research companion from the server's installation guide or administrator. It is not publicly listed in Pulsar.") +
-                (string.IsNullOrEmpty(PluginGuideUrl) ? "" : "\nPlugin installation guide:\n" + PluginGuideUrl) +
-                "\n\n4. Restart the game through Pulsar, then reconnect. Installing Pulsar alone is not enough: the Research companion must be enabled." +
-                (string.IsNullOrEmpty(SupportUrl) ? "" : "\n\nNeed help?\n" + SupportUrl) +
-                "\n\nKeep a screenshot of these instructions before leaving. Nothing will be downloaded or installed automatically.";
+            return (incompatible ? "The Research Workshop mod is incompatible with this server." :
+                "Waiting for the Research Workshop mod.") +
+                "\n\nLet Steam finish downloading the server mods, then reconnect. Your research is saved." +
+                "\n\nBuilding is paused until Research connects. Disconnect in about " +
+                Math.Max(0, remainingSeconds) + " seconds." +
+                (string.IsNullOrEmpty(SupportUrl) ? "" : "\n\nSupport: " + SupportUrl);
         }
     }
 
@@ -64,16 +45,14 @@ namespace EnhancedResearch.Core
         public const ushort Channel = 48762;
         public const int Version = 1;
         public const int MaximumBytes = 2048;
-        public const string PluginId = "ace2f0f4-9e68-4b78-9455-4f35d5ae883e";
         public const string WorkshopUiId = "EnhancedResearch.WorkshopUI.v1";
-        public const long LocalUiChannel = 48762001;
     }
 
     public sealed class CompanionMessage
     {
         public int Version { get; set; } = CompanionProtocol.Version;
         public int ResearchVersion { get; set; } = ResearchProtocol.Version;
-        public string PluginId { get; set; } = CompanionProtocol.PluginId;
+        public string PluginId { get; set; } = "";
         public string Challenge { get; set; }
     }
 
@@ -114,8 +93,7 @@ namespace EnhancedResearch.Core
         {
             if (disconnected || (!Allowed(now) && now >= Deadline) || message == null || message.Challenge != Challenge) return false;
             if (message.Version != CompanionProtocol.Version || message.ResearchVersion != ResearchProtocol.Version ||
-                (message.PluginId != CompanionProtocol.PluginId &&
-                    (!policy.AllowWorkshopUi || message.PluginId != CompanionProtocol.WorkshopUiId)))
+                message.PluginId != CompanionProtocol.WorkshopUiId)
             {
                 Incompatible = true;
                 return false;

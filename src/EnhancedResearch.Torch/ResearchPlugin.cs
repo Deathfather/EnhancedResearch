@@ -306,9 +306,7 @@ namespace EnhancedResearch.Torch
             var reply = CreateReply(request);
             try
             {
-                if (!CompanionAllowed(sender)) throw new InvalidOperationException(settings.Companion.AllowWorkshopUi ?
-                    "Waiting for your Research interface. Let the server mods load, or enable the native companion and reconnect." :
-                    "Enable the required Enhanced Research companion in Pulsar and reconnect.");
+                if (!CompanionAllowed(sender)) throw new InvalidOperationException("Waiting for the Research Workshop mod. Let Steam finish downloading, then reconnect.");
                 if (request.Action == "status")
                 {
                     Research.FillStatus(sender, request, reply, presence, settings.AllowResearchBuyout);

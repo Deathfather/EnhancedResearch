@@ -120,22 +120,29 @@ internal static class Program
             };
             Func<System.Collections.IList> empty = () => (System.Collections.IList)Activator.CreateInstance(listType);
             var mods = empty();
-            Check(run(mods) && mods.Cast<object>().Select(readId).SequenceEqual(new ulong[] {3855812688, 3820977263}) &&
-                mods.Cast<object>().All(m => (bool)item.GetField("IsDependency").GetValue(m)), "empty world requests only the two Steam interfaces");
-            Check(run(mods) && mods.Count == 2, "duplicate-free repeated startup");
+            Check(run(mods) && mods.Cast<object>().Select(readId).SequenceEqual(new ulong[] {3855812688}) &&
+                mods.Cast<object>().All(m => (bool)item.GetField("IsDependency").GetValue(m)), "empty world requests only the combined Steam interface");
+            Check(run(mods) && mods.Count == 1, "duplicate-free repeated startup");
             mods = empty();
             mods.Add(steam(3015870533));
             mods.Add(steam(1939935505));
-            Check(run(mods) && mods.Cast<object>().Select(readId).SequenceEqual(new ulong[] {3015870533,1939935505,3820743815,3820977263}),
+            Check(run(mods) && mods.Cast<object>().Select(readId).SequenceEqual(new ulong[] {3015870533,1939935505,3820743815}),
                 "Core Alpha selects Alpha and preserves existing order");
-            Check(run(mods) && mods.Count == 4, "existing Alpha, tools and other mods unchanged");
+            Check(run(mods) && mods.Count == 3, "existing Alpha and other mods unchanged");
             mods.Add(steam(3855812688));
-            Check(!run(mods) && mods.Count == 5, "conflicting Research clients stop before download");
-            var companion = settings.GetType().GetProperty("Companion").GetValue(settings);
-            companion.GetType().GetProperty("AllowWorkshopUi").SetValue(companion, false);
-            setup.Invoke(null, new[] { settings });
+            Check(!run(mods) && mods.Count == 4, "conflicting Research clients stop before download");
             mods = empty();
-            Check(run(mods) && mods.Count == 1 && readId(mods[0]) == 3820977263, "Pulsar-only Research policy respected");
+            var inherited = steam(3820977263);
+            item.GetField("IsDependency").SetValue(inherited, true);
+            mods.Add(inherited);
+            Check(run(mods) && mods.Count == 1 && readId(mods[0]) == 3855812688, "retire auto-loaded legacy tools on upgrade");
+            mods = empty();
+            mods.Add(steam(3820977263));
+            Check(run(mods) && run(mods) && mods.Cast<object>().Select(readId).SequenceEqual(new ulong[] {3820977263,3855812688}),
+                "preserve explicitly installed legacy tools without adding duplicates");
+            mods = empty();
+            mods.Add(steam(3820743815));
+            Check(run(mods) && mods.Count == 1 && readId(mods[0]) == 3820743815, "existing Research branch stays the only client");
             settings.GetType().GetProperty("AutoLoadWorkshopInterfaces").SetValue(settings, false);
             setup.Invoke(null, new[] { settings });
             mods = empty();

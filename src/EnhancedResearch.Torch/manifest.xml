@@ -2,7 +2,7 @@
 <PluginManifest>
   <Name>Space Engineers [Enhanced] - Research</Name>
   <Guid>8ed3b686-1e68-4d5d-92c1-b1247980319c</Guid>
-  <Version>0.1.13</Version>
+  <Version>0.1.14</Version>
   <Author>Space Engineers Enhanced</Author>
   <Description>Personal credit-funded timed research, block upgrades and integrated research-aware ship welders and grinders.</Description>
 </PluginManifest>

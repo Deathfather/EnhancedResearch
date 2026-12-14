@@ -33,7 +33,6 @@ namespace EnhancedResearch.Core
         public const ushort Channel = 48762;
         public const int MaximumBytes = 2048;
         public const string WorkshopUiId = "EnhancedResearch.WorkshopUI.v1";
-        public const long LocalUiChannel = 48762001;
     }
     public sealed class CompanionMessage
     {

@@ -7,7 +7,7 @@ internal static class CompanionTests
     {
         var policy = new CompanionPolicy();
         var session = new CompanionSession(policy, 0);
-        CompanionMessage Reply(CompanionSession target) => new CompanionMessage { Challenge = target.Challenge };
+        CompanionMessage Reply(CompanionSession target) => new CompanionMessage { Challenge = target.Challenge, PluginId = CompanionProtocol.WorkshopUiId };
         check(!session.Allowed(0), "unverified clients cannot build, regardless of saved research");
         check(session.Poll(0) == CompanionAction.Challenge && session.Poll(1) == CompanionAction.None,
             "companion probes are bounded, not sent every simulation frame");
@@ -52,37 +52,38 @@ internal static class CompanionTests
         var second = new CompanionSession(policy, 400);
         check(!second.Allowed(402) && !second.Accept(Reply(rejoin), 402), "one player's companion response cannot admit another player");
         string instructions = policy.Instructions(105, false);
-        check(instructions.Contains("https://github.com/SpaceGT/Pulsar") && instructions.Contains("not publicly listed") &&
-            instructions.Contains("close Space Engineers") && instructions.Contains("105") && instructions.Contains("not a ban"),
-            "unlisted companion instructions include the Pulsar link, restart guidance, countdown, and no false public listing");
-        policy.PubliclyListed = true; policy.PluginGuideUrl = "https://example.org/install"; policy.SupportUrl = "https://example.org/support";
+        check(instructions.Contains("Workshop") && instructions.Contains("Steam") && instructions.Contains("105"),
+            "instructions explain the Workshop connection and countdown");
+        policy.SupportUrl = "https://example.org/support";
         instructions = policy.Instructions(30, true);
-        check(instructions.Contains("click +") && instructions.Contains(policy.PluginGuideUrl) && instructions.Contains(policy.SupportUrl) &&
-            instructions.Contains("incompatible"), "public instructions lead players through adding and enabling companion plus operator links");
+        check(instructions.Contains(policy.SupportUrl) && instructions.Contains("incompatible"), "incompatible UI shows support link");
         foreach (string url in new[] { "file://example.org/test", "javascript:alert(1)", "https://user:pass@example.org", "https://example.org\nInjected", "https://example.org/a b" })
         {
             bool rejected = false;
-            try { new CompanionPolicy { PluginGuideUrl = url }.Validate(); } catch (ArgumentException) { rejected = true; }
-            check(rejected, "unsafe installation URL rejected: " + url.Replace('\n', ' '));
+            try { new CompanionPolicy { SupportUrl = url }.Validate(); } catch (ArgumentException) { rejected = true; }
+            check(rejected, "unsafe support URL rejected: " + url.Replace('\n', ' '));
         }
         bool badTimeout = false;
         try { new CompanionPolicy { JoinGraceSeconds = 1 }.Validate(); } catch (ArgumentException) { badTimeout = true; }
         check(badTimeout, "operator cannot accidentally configure a one-second join kick");
         var message = ResearchProtocol.Decode<CompanionMessage>(ResearchProtocol.Encode(Reply(rejoin)));
-        check(message.Challenge == rejoin.Challenge && message.PluginId == CompanionProtocol.PluginId &&
+        check(message.Challenge == rejoin.Challenge && message.PluginId == CompanionProtocol.WorkshopUiId &&
             ResearchProtocol.Encode(message).Length < CompanionProtocol.MaximumBytes, "companion handshake survives serialization within its small packet limit");
-        var pluginOnly = new CompanionSession(new CompanionPolicy(), 0);
-        var workshopReply = new CompanionMessage { Challenge = pluginOnly.Challenge, PluginId = CompanionProtocol.WorkshopUiId };
-        check(!pluginOnly.Accept(workshopReply, 1) && !pluginOnly.Allowed(1), "Workshop UI is denied unless the operator permits it");
-        var workshopPolicy = new CompanionPolicy { AllowWorkshopUi = true };
-        var workshopSession = new CompanionSession(workshopPolicy, 0);
-        workshopReply.Challenge = workshopSession.Challenge;
-        check(workshopSession.Accept(workshopReply, 1) && workshopSession.Allowed(1), "permitted Workshop UI admits a player without Pulsar");
-        check(!workshopSession.Allowed(91), "Workshop UI requires the same live heartbeat as the native companion");
+        var workshopSession = new CompanionSession(policy, 0);
+        var workshopReply = Reply(workshopSession);
+        check(!workshopSession.Accept(new CompanionMessage { Challenge = workshopSession.Challenge }, 1), "missing interface ID is refused");
+        check(workshopSession.Accept(workshopReply, 1) && workshopSession.Allowed(1), "Workshop UI admits a player");
+        check(!workshopSession.Allowed(91), "Workshop UI requires a live heartbeat");
         workshopReply.Version++;
         check(!workshopSession.Accept(workshopReply, 92), "Workshop UI cannot bypass protocol compatibility");
-        var nativeSession = new CompanionSession(workshopPolicy, 0);
-        check(nativeSession.Accept(Reply(nativeSession), 1), "native companion still works when Workshop UI is permitted");
-        check(workshopPolicy.Instructions(60, false).Contains("Pulsar is optional"), "Workshop admission guidance does not falsely require Pulsar");
+        var copy = new System.Xml.Serialization.XmlSerializer(typeof(CompanionPolicy));
+        using (var reader = new System.IO.StringReader("<CompanionPolicy><AllowWorkshopUi>false</AllowWorkshopUi><JoinGraceSeconds>180</JoinGraceSeconds></CompanionPolicy>"))
+        {
+            var upgraded = (CompanionPolicy)copy.Deserialize(reader);
+            var upgradedSession = new CompanionSession(upgraded, 0);
+            check(upgraded.JoinGraceSeconds == 180 && upgradedSession.Accept(Reply(upgradedSession), 1),
+                "upgrading obsolete UI settings preserves configured timeouts and accepts the Workshop mod");
+        }
+        check(workshopSession.Accept(Reply(workshopSession), 93), "compatible reply restores access during reconnect grace");
     }
 }

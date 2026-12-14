@@ -4,7 +4,7 @@ using System.Text;
 
 namespace EnhancedWeldersGrinders
 {
-    // Shared with the world UI mod and optional client. Never carries inventories, player IDs or build requests.
+    // Shared with the Research Workshop mod. Never carries inventories, player IDs or build requests.
     // Explicit array encoding preserves the v1/v2 format inside the game's restricted mod compiler.
     internal static class ToolProtocol
     {
